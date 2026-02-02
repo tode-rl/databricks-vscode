@@ -24,7 +24,7 @@ import {quote} from "shell-quote";
 import {BundleVariableModel} from "../bundle/models/BundleVariableModel";
 import {MsPythonExtensionWrapper} from "../language/MsPythonExtensionWrapper";
 import path from "path";
-import {isPowershell} from "../utils/shellUtils";
+import {isPowershell, isWindowsCmd} from "../utils/shellUtils";
 
 const withLogContext = logging.withLogContext;
 function getEscapedCommandAndAgrs(
@@ -328,9 +328,13 @@ export class CliWrapper {
     }
 
     get escapedCliPath(): string {
-        return isPowershell()
-            ? `& "${this.cliPath.replace('"', '\\"')}"`
-            : `'${this.cliPath.replaceAll("'", "\\'")}'`;
+        if (isPowershell()) {
+            return `& "${this.cliPath.replace('"', '\\"')}"`;
+        }
+        if (isWindowsCmd()) {
+            return `"${this.cliPath.replace('"', '""')}"`;
+        }
+        return `'${this.cliPath.replaceAll("'", "\\'")}'`;
     }
 
     /**

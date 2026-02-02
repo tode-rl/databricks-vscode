@@ -10,6 +10,7 @@ import {AzureCliAuthProvider} from "./AuthProvider";
 import {orchestrate, OrchestrationLoopError, Step} from "./orchestrate";
 import {ShellUtils} from "../../utils";
 import {cancellableExecFile} from "../../cli/CliWrapper";
+import {commandSeparator, echoCmd} from "../../utils/shellUtils";
 import {
     FileNotFoundException,
     isFileNotFound,
@@ -368,13 +369,14 @@ export class AzureCliCheck implements Disposable {
             terminal.show();
 
             const useDeviceCode = this.isCodeSpaces ? "--use-device-code" : "";
+            const separator = commandSeparator();
 
             terminal.sendText(
                 `${
                     this.azBinPath
                 } login --allow-no-subscriptions ${useDeviceCode} ${
                     tenant ? "-t " + tenant : ""
-                }; echo "Press any key to close the terminal and continue ..."; ${ShellUtils.readCmd()}; exit`
+                }${separator}${echoCmd("\\nPress any key to close the terminal and continue ...")}${separator}${ShellUtils.readCmd()}${separator}exit`
             );
 
             cancellationToken?.onCancellationRequested(() =>

@@ -15,7 +15,12 @@ import {getSubProjects} from "./BundleFileSet";
 import {tmpdir} from "os";
 import {ShellUtils} from "../utils";
 import {Events, Telemetry} from "../telemetry";
-import {escapePathArgument} from "../utils/shellUtils";
+import {
+    escapePathArgument,
+    clearCmd,
+    echoCmd,
+    commandSeparator,
+} from "../utils/shellUtils";
 import {promptToSelectActiveProjectFolder} from "./activeBundleUtils";
 import {WorkspaceFolderManager} from "../vscode-objs/WorkspaceFolderManager";
 
@@ -178,10 +183,11 @@ export class BundleInitWizard {
             "--output-dir",
             escapePathArgument(parentFolder.fsPath),
         ].join(" ");
-        const initialPrompt = `clear; echo "Executing: databricks ${args}\nFollow the steps below to create your new Databricks project.\n"`;
-        const finalPrompt = `echo "\nPress any key to close the terminal and continue ..."; ${ShellUtils.readCmd()}; exit`;
+        const separator = commandSeparator();
+        const initialPrompt = `${clearCmd()}${separator}${echoCmd(`Executing: databricks ${args}\\nFollow the steps below to create your new Databricks project.\\n`)}`;
+        const finalPrompt = `${echoCmd("\\nPress any key to close the terminal and continue ...")}${separator}${ShellUtils.readCmd()}${separator}exit`;
         terminal.sendText(
-            `${initialPrompt}; ${this.cli.escapedCliPath} ${args}; ${finalPrompt}`
+            `${initialPrompt}${separator}${this.cli.escapedCliPath} ${args}${separator}${finalPrompt}`
         );
         return terminalDidClosePromise;
     }
